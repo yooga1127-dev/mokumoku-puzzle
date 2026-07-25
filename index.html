@@ -255,7 +255,7 @@
     <button class="panel-btn" onclick="closePause()">▶ つづける</button>
     <button class="panel-btn sub" onclick="if(confirmRestart())newGame()">🔄 最初から</button>
     <button class="panel-btn sub" id="sound-btn" onclick="toggleSound()">🔊 サウンド ON</button>
-    <div class="best-line" style="margin-top:12px;">version 13 ・ <span id="unlock-info"></span></div>
+    <div class="best-line" style="margin-top:12px;">version 14 ・ <span id="unlock-info"></span></div>
   </div>
 </div>
 
@@ -510,7 +510,7 @@ function sizeDragCanvas() {
 }
 let drag = null; // {index, shape}
 let grabFrac = { x: 0.5, y: 0.5 }; // ピースのどこをつまんだか（割合）
-const TOUCH_LIFT = 28; // タッチ時：指先とピース下端のすき間（ピース全体が指より上に来る）
+const TOUCH_LIFT = 84; // タッチ時：指先とピース下端のすき間（ピース全体が指より上に来る）
 
 /* ヌルサク化：毎フレーム描画ループ＋キャッシュ＋差分プレビュー更新 */
 let dragCache = null;   // {w,h,bx,by,step,lift}
