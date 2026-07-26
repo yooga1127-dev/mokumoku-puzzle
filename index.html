@@ -97,6 +97,15 @@
     background: rgba(126, 200, 80, 0.45);
     box-shadow: inset 0 0 0 2px rgba(126, 200, 80, 0.9);
   }
+  /* 最後の1ピースが置ける唯一の場所を示すシルエット */
+  .cell.hint {
+    box-shadow: inset 0 0 0 3px rgba(245, 197, 66, 0.85), inset 0 1px 3px rgba(0,0,0,0.5);
+    animation: hint-glow 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes hint-glow {
+    from { background-color: rgba(245, 197, 66, 0.08); }
+    to   { background-color: rgba(245, 197, 66, 0.28); }
+  }
   .cell.clearing { animation: pop-clear 0.28s forwards; }
   @keyframes pop-clear {
     0% { transform: scale(1); filter: brightness(1.6); }
@@ -255,7 +264,7 @@
     <button class="panel-btn" onclick="closePause()">▶ つづける</button>
     <button class="panel-btn sub" onclick="if(confirmRestart())newGame()">🔄 最初から</button>
     <button class="panel-btn sub" id="sound-btn" onclick="toggleSound()">🔊 サウンド ON</button>
-    <div class="best-line" style="margin-top:12px;">version 15 ・ <span id="unlock-info"></span></div>
+    <div class="best-line" style="margin-top:12px;">version 16 ・ <span id="unlock-info"></span></div>
   </div>
 </div>
 
@@ -372,6 +381,7 @@ function renderBoard() {
     const el = cellEl(r, c);
     el.className = "cell" + (grid[r][c] ? " filled" : "");
   }
+  updateHint();
 }
 
 /* ============================================================
@@ -422,6 +432,7 @@ function renderTray() {
     el.dataset.index = i;
     slot.appendChild(el);
   }
+  updateHint();
 }
 
 /* ============================================================
@@ -440,6 +451,30 @@ function anyPlacePossible(shape) {
     if (canPlace(shape, r, c)) return true;
   }
   return false;
+}
+
+/* 置ける場所がただ1か所ならその座標を、0または2か所以上ならnullを返す */
+function findOnlyPlacement(shape) {
+  let found = null;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (canPlace(shape, r, c)) {
+      if (found) return null;   // 2か所目が見つかった時点でヒント対象外
+      found = { r, c };
+    }
+  }
+  return found;
+}
+
+/* 最後の1ピース＆唯一の置き場所ならシルエット表示 */
+function updateHint() {
+  document.querySelectorAll(".cell.hint").forEach(el => el.classList.remove("hint"));
+  const alive = pieces.filter(p => p && !p.used);
+  if (alive.length !== 1) return;
+  const spot = findOnlyPlacement(alive[0].shape);
+  if (!spot) return;
+  for (const [dr, dc] of alive[0].shape.cells) {
+    cellEl(spot.r + dr, spot.c + dc).classList.add("hint");
+  }
 }
 function place(shape, r0, c0) {
   for (const [r, c] of shape.cells) grid[r0 + r][c0 + c] = 1;
