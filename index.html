@@ -264,7 +264,7 @@
     <button class="panel-btn" onclick="closePause()">▶ つづける</button>
     <button class="panel-btn sub" onclick="if(confirmRestart())newGame()">🔄 最初から</button>
     <button class="panel-btn sub" id="sound-btn" onclick="toggleSound()">🔊 サウンド ON</button>
-    <div class="best-line" style="margin-top:12px;">version 16 ・ <span id="unlock-info"></span></div>
+    <div class="best-line" style="margin-top:12px;">version 17 ・ <span id="unlock-info"></span></div>
   </div>
 </div>
 
@@ -277,7 +277,7 @@
 const N = 8;
 let grid = [];            // grid[r][c] = 0/1
 let pieces = [null, null, null]; // トレイの3ピース
-let score = 0, best = 0, combo = 0;
+let score = 0, best = 0;
 let gameOver = false;
 let cellSize = 40;        // 実測で更新
 
@@ -348,6 +348,12 @@ function sndClear(n) {
   for (let i = 0; i < Math.min(n + 1, 4); i++) beep(520 + i * 180, 0.12, "triangle", 0.12, i * 0.06);
 }
 function sndOver() { beep(300, 0.25, "sawtooth", 0.1); beep(200, 0.3, "sawtooth", 0.1, 0.2); beep(120, 0.5, "sawtooth", 0.12, 0.4); }
+function sndAllClear() {
+  beep(523, 0.1, "triangle", 0.12);
+  beep(659, 0.1, "triangle", 0.12, 0.09);
+  beep(784, 0.1, "triangle", 0.12, 0.18);
+  beep(1047, 0.28, "triangle", 0.14, 0.27);
+}
 function toggleSound() {
   soundOn = !soundOn;
   try { localStorage.setItem("wp_sound", soundOn ? "on" : "off"); } catch (e) {}
@@ -487,15 +493,14 @@ function clearLines() {
   for (let r = 0; r < N; r++) if (grid[r].every(v => v)) fullRows.push(r);
   for (let c = 0; c < N; c++) { let f = true; for (let r = 0; r < N; r++) if (!grid[r][c]) { f = false; break; } if (f) fullCols.push(c); }
   const n = fullRows.length + fullCols.length;
-  if (n === 0) { combo = 0; renderBoard(); return; }
+  if (n === 0) { renderBoard(); return; }
 
-  combo++;
-  score += n * n * 10 * combo;
+  score += n * n * 10;
   sndClear(n);
   try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
-  if (n >= 2 || combo >= 2) {
+  if (n >= 2) {
     const pop = document.getElementById("combo-pop");
-    pop.textContent = combo >= 2 ? `COMBO ×${combo}!` : `${n}ライン!`;
+    pop.textContent = `${n}ライン!`;
     pop.classList.remove("show"); void pop.offsetWidth; pop.classList.add("show");
   }
   // 消滅アニメーション
@@ -509,6 +514,16 @@ function clearLines() {
     for (const c of fullCols) for (let r = 0; r < N; r++) grid[r][c] = 0;
     renderBoard();
     renderTray();  // 盤面が空いたのでグレーアウトを再判定
+    // ✨ 全消しボーナス
+    if (grid.every(row => row.every(v => !v))) {
+      score += 200;
+      updateHud();
+      const pop = document.getElementById("combo-pop");
+      pop.textContent = "✨ 全消し! +200";
+      pop.classList.remove("show"); void pop.offsetWidth; pop.classList.add("show");
+      sndAllClear();
+      try { navigator.vibrate && navigator.vibrate(80); } catch (e) {}
+    }
   }, 290);
 }
 
@@ -822,7 +837,7 @@ function loadBest() {
 }
 function newGame() {
   grid = Array.from({ length: N }, () => Array(N).fill(0));
-  score = 0; combo = 0; gameOver = false; shownTier = 0;
+  score = 0; gameOver = false; shownTier = 0;
   document.getElementById("over-overlay").classList.remove("show");
   document.getElementById("pause-overlay").classList.remove("show");
   renderBoard();

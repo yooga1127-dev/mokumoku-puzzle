@@ -1,7 +1,7 @@
 /* もくもくパズル Service Worker
    ページ本体＝ネット優先＋サーバーに最新確認を強制（HTTPの10分キャッシュを信じない）
    その他アセット＝キャッシュ優先 */
-const CACHE = "mokumoku-v13";
+const CACHE = "mokumoku-v14";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
