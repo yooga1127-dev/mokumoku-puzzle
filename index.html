@@ -264,7 +264,7 @@
     <button class="panel-btn" onclick="closePause()">▶ つづける</button>
     <button class="panel-btn sub" onclick="if(confirmRestart())newGame()">🔄 最初から</button>
     <button class="panel-btn sub" id="sound-btn" onclick="toggleSound()">🔊 サウンド ON</button>
-    <div class="best-line" style="margin-top:12px;">version 17 ・ <span id="unlock-info"></span></div>
+    <div class="best-line" style="margin-top:12px;">version 18 ・ <span id="unlock-info"></span></div>
   </div>
 </div>
 
@@ -613,7 +613,6 @@ document.addEventListener("pointerdown", e => {
   smooth = { x: start.x, y: start.y };
   lastFrameTs = 0;
   dcv.style.display = "block";
-  pieceDom.style.opacity = "0.25";
   cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(dragFrame);
 });
